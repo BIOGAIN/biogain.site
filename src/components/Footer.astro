@@ -40,21 +40,13 @@ const footerLinks = {
   ],
 };
 
-const fundingPartners: { funder: string; abbr: string; grant?: string; lang?: string }[] = [
-  { funder: 'Austrian Science Fund', abbr: 'FWF', grant: '10.55776/KIN1274625' },
-  { funder: 'German Federal Ministry of Research, Technology and Space (BMFTR) is funding this project within the framework of the Strategy &ldquo;Research for Sustainability&rdquo;', abbr: 'FONA', grant: '03LWU0014', lang: 'en' },
+const fundingPartners: { funder: string; abbr: string; grant?: string; doi?: string; lang?: string }[] = [
+  { funder: 'Austrian Science Fund', abbr: 'FWF', doi: '10.55776/KIN1274625' },
+  { funder: 'German Federal Ministry of Research, Technology and Space (BMFTR) is funding this project within the framework of the Strategy “Research for Sustainability”', abbr: 'FONA', grant: '03LWU0014', lang: 'en' },
   { funder: 'National Science Centre Poland', abbr: 'NCN', grant: '2025/07/Y/HS4/00125' },
   { funder: 'Innovation Fund Denmark', abbr: 'IFD', grant: '' },
-  { funder: 'Dutch Research Council', abbr: 'NWO', grant: 'EP.1512.25.04' },
+  { funder: 'Dutch Research Council', abbr: 'NWO', grant: 'EP.1512.25.04', doi: '10.61686/JXAZZ47575' },
 ];
-
-const fundingOrgsHtml = fundingPartners
-  .map((p) => {
-    const label = `${p.funder} (${p.grant ? `${p.abbr}, ${p.grant}` : p.abbr})`;
-    return p.lang ? `<span lang="${p.lang}" class="hyphens-auto">${label}</span>` : label;
-  })
-  .map((item, i, arr) => (i === 0 ? item : (i === arr.length - 1 ? '; and ' : '; ') + item))
-  .join('');
 
 const containerClass =
   variant === 'fullWidth' ? 'w-full px-4' : 'container max-w-5xl mx-auto px-4 sm:px-6';
@@ -111,7 +103,7 @@ const containerClass =
     </div>
 
     <!-- Funding (task 1.5) -->
-    <div class="mt-8 border-t pt-8">
+    <div id="funding" class="mt-8 scroll-mt-24 border-t pt-8">
       <h3 class="font-semibold mb-4">Funding</h3>
       <div class="flex flex-col gap-6 md:flex-row md:items-start md:gap-8">
         <p class="text-sm text-muted-foreground break-words md:flex-1">BIOGAIN is funded by Biodiversa+, the European Biodiversity Partnership under the <a
@@ -120,7 +112,19 @@ const containerClass =
             rel="noopener noreferrer"
             class="text-primary underline underline-offset-4 hover:text-primary/80 transition-colors"
             >2024 - 2025 BiodivTransform</a
-          > joint call. It was co-funded by the European Commission (GA No. 101052342) and the following funding organisations: <Fragment set:html={fundingOrgsHtml} />. See the
+          > joint call. It was co-funded by the European Commission (GA No. 101052342) and the following funding organisations: {
+            fundingPartners.map(({ funder, abbr, grant, doi, lang }, index) => (
+              <Fragment>{index > 0 && (index === fundingPartners.length - 1 ? '; and ' : '; ')}<span
+                lang={lang}
+                class:list={[lang && 'hyphens-auto']}
+              >{funder} ({abbr}{grant && `, ${grant}`}{doi && (
+                    <Fragment>{', DOI '}<a
+                        href={`https://doi.org/${doi}`}
+                        class="text-primary underline underline-offset-4 hover:text-primary/80 transition-colors"
+                      >{doi}</a></Fragment>
+                  )}{')'}</span></Fragment>
+            ))
+          }. See the
           project page on the <a
             href="https://www.biodiversa.eu/2026/04/03/biogain/"
             target="_blank"
